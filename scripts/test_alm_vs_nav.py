@@ -25,8 +25,8 @@ def main():
         2026,
         11,
         19,
-        12,
-        10,
+        18,
+        0,
         0,
         tzinfo=timezone.utc,
     )

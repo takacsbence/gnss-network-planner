@@ -263,7 +263,7 @@ class AlmanacOrbitCalculator:
 
         t0 = self._glo_epoch(alm.glonass_n, epoch) + timedelta(seconds=alm.tlam)
 
-        dt = (epoch - t0).total_seconds()
+        dt = (epoch - t0).total_seconds() -18   # subtract leap seconds
 
         # Reference inclination plus transmitted correction.
         i = (63 / 180) * PI + alm.di
@@ -278,7 +278,7 @@ class AlmanacOrbitCalculator:
         n = 2 * PI / Tdr
 
         e = alm.e
-        w0 = alm.omega0
+        w0 = alm.omega
 
         # Iteratively determine semi-major axis from draconitic period.
         aa = (Tdr / (2 * PI)) ** (2 / 3) * MU_GLO ** (1 / 3)
