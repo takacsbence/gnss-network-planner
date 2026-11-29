@@ -263,7 +263,7 @@ class AlmanacOrbitCalculator:
 
         t0 = self._glo_epoch(alm.glonass_n, epoch) + timedelta(seconds=alm.tlam)
 
-        dt = (epoch - t0).total_seconds() -18   # subtract leap seconds
+        dt = (epoch - t0).total_seconds() - 18  # subtract leap seconds
 
         # Reference inclination plus transmitted correction.
         i = (63 / 180) * PI + alm.di
