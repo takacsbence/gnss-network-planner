@@ -18,9 +18,9 @@ def main():
     output_dir = project_root / "data" / "sp3"
 
     compressed_sp3_file = download_igs_sp3(
-        epoch=datetime(2026, 11, 19, tzinfo=timezone.utc,),
+        epoch=datetime(2026, 11, 9, tzinfo=timezone.utc,),
         output_dir=output_dir,
-        product="RAP",
+        product="FIN",
     )
 
     decompressed_sp3_file = decompress_gzip(compressed_sp3_file)

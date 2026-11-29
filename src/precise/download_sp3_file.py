@@ -1,5 +1,6 @@
 from datetime import date
 from pathlib import Path
+from netrc import netrc
 
 from src.utils.time_utils import datetime_to_gps_time
 
@@ -21,9 +22,9 @@ def build_sp3_filename(
     doy = epoch.timetuple().tm_yday
 
     return (
-        f"IGS0OPS{product}_"
+        f"GFZ0OPS{product}_"
         f"{year}{doy:03d}0000_"
-        f"01D_15M_ORB.SP3.gz"
+        f"01D_05M_ORB.SP3.gz"
     )
 
 def build_sp3_url(
@@ -31,7 +32,7 @@ def build_sp3_url(
     product: str = "RAP",
 ) -> str:
     """
-    Build BKG URL for an SP3 product.
+    Build CDDIS URL for an SP3 product.
     """
 
     week, _ = datetime_to_gps_time(epoch)
@@ -42,7 +43,7 @@ def build_sp3_url(
     )
 
     return (
-        f"https://igs.bkg.bund.de/root_ftp/IGS/products/"
+        f"https://cddis.nasa.gov/archive/gnss/products/"
         f"{week}/{filename}"
     )
 
@@ -65,41 +66,29 @@ def download_igs_sp3(
         product=product,
     )
 
-    logging.info(f"Downloading: {url}")
+    auth = netrc().authenticators("urs.earthdata.nasa.gov")
 
-    logger.debug("Trying : %s", url)
-
-    try:
-
-        response = requests.get(
-            url,
-            stream=True,
-            timeout=30,
+    if auth is None:
+        raise RuntimeError(
+            "Earthdata credentials not found in .netrc/_netrc"
         )
 
-        response.raise_for_status()
+    username, _, password = auth
 
-        logger.debug("Download successful: %s", url)
+    logger.info("Downloading: %s", url)
 
-        with open(output_file, "wb") as f:
-            for chunk in response.iter_content(chunk_size=8192):
+    response = requests.get(
+        url,
+        auth=(username, password),
+        stream=True,
+        timeout=60,
+    )
+
+    response.raise_for_status()
+
+    with open(output_file, "wb") as f:
+        for chunk in response.iter_content(chunk_size=8192):
+            if chunk:
                 f.write(chunk)
-
-        return output_file
-
-    except requests.RequestException as exc:
-
-        logger.debug(
-            "Server unreachable: %s (%s)",
-            url,
-            exc,
-        )
-
-        last_exception = exc
-
-
-    raise RuntimeError(
-        f"Failed to download sp3 file. "
-    ) from last_exception
 
     return output_file
