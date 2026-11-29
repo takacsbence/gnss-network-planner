@@ -47,3 +47,7 @@ WGS84_E2 = WGS84_F * (2.0 - WGS84_F)
 
 PI = math.pi
 SC = PI  # semi-circle to radian conversion
+
+# Seconds in one GPS week [s].
+SECONDS_PER_WEEK = 604800
+

@@ -228,6 +228,111 @@ class OrbitCalculator:
             z=z,
         )
 
+    def compute_clock_correction(
+            self,
+            eph: BroadcastEphemeris,
+            epoch: datetime,
+    ) -> float:
+        """
+        Compute broadcast satellite clock correction.
+
+        Parameters
+        ----------
+        eph : BroadcastEphemeris
+            Broadcast ephemeris.
+
+        epoch : datetime
+            Requested epoch.
+
+        Returns
+        -------
+        float
+            Satellite clock correction [s].
+        """
+
+
+
+        dt = (epoch - eph.time).total_seconds()
+
+        # ----------------------------------------------------------
+        # GLONASS
+        # ----------------------------------------------------------
+
+        if eph.gnss_id == "R":
+
+            if eph.tau_n is None:
+                raise ValueError(
+                    f"No clock parameters for {eph.sat_id}"
+                )
+
+            gamma = eph.gamma or 0.0
+
+            return (
+                    eph.tau_n
+                    + gamma * dt
+            )
+
+        # ----------------------------------------------------------
+        # GPS / Galileo / BeiDou
+        # ----------------------------------------------------------
+
+        if eph.af0 is None:
+            raise ValueError(
+                f"No clock parameters for {eph.sat_id}"
+            )
+
+        if dt > SECONDS_PER_WEEK / 2:
+            dt -= SECONDS_PER_WEEK
+
+        elif dt < -SECONDS_PER_WEEK / 2:
+            dt += SECONDS_PER_WEEK
+
+        relativistic = 0.0
+
+        if eph.sqrt_a is not None:
+
+            A = eph.sqrt_a ** 2
+
+            n0 = math.sqrt(
+                MU / A ** 3
+            )
+
+            n = n0 + eph.delta_n
+
+            M = eph.m0 + n * dt
+
+            E = M
+
+            for _ in range(20):
+
+                dE = (
+                             E
+                             - eph.e * math.sin(E)
+                             - M
+                     ) / (
+                             1.0
+                             - eph.e * math.cos(E)
+                     )
+
+                E -= dE
+
+                if abs(dE) < 1e-12:
+                    break
+
+            relativistic = (
+                    -4.442807633e-10
+                    * eph.e
+                    * eph.sqrt_a
+                    * math.sin(E)
+            )
+
+        return (
+                eph.af0
+                + eph.af1 * dt
+                + eph.af2 * dt * dt
+                + relativistic
+        )
+
 def derivatives(state, eph):
     """
     Compute the time derivatives of the GLONASS state vector.
