@@ -2,6 +2,11 @@ from pathlib import Path
 from datetime import datetime, timezone
 import logging
 
+from collections import Counter
+
+from src.io.rtcm_reader import read_rtcm
+from src.utils.time_utils import gps_week_start
+
 from src.utils.logging_utils import setup_logging
 from src.corrections.loader_rtcm import load_rtcm_corrections
 
@@ -27,6 +32,27 @@ def main():
         tzinfo=timezone.utc,
     )
 
+    week_start = gps_week_start(approximate_date)
+
+    messages = read_rtcm(
+        filename,
+        gps_week_start=week_start,
+    )
+
+    message_types = Counter(
+        msg.identity
+        for msg in messages
+    )
+
+    logger.info("RTCM message statistics:")
+
+    for msg_type, count in sorted(message_types.items()):
+        logger.info(
+            "  RTCM %s : %d messages",
+            msg_type,
+            count,
+        )
+
     corr_db = load_rtcm_corrections(
         input_file=filename,
         approximate_date=approximate_date,
@@ -46,8 +72,8 @@ def main():
         5,
         23,
         14,
-        0,
-        0,
+        15,
+        2,
         tzinfo=timezone.utc,
     )
 
