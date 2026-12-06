@@ -149,8 +149,7 @@ class EphemerisDatabase:
 
     def get_by_iode(
             self,
-            constellation: str,
-            prn: int,
+            sat_id: str,
             iode: int,
             epoch: datetime,
     ):
@@ -165,11 +164,8 @@ class EphemerisDatabase:
 
         Parameters
         ----------
-        constellation : str
-            GNSS constellation identifier.
-
-        prn : int
-            Satellite PRN number.
+        sat_id : str
+            Satellite identifier (e.g. G01, E11, C19, R05).
 
         iode : int
             Broadcast ephemeris IODE.
@@ -187,8 +183,7 @@ class EphemerisDatabase:
         matches = [
             eph
             for eph in self.get_all(
-                constellation,
-                prn,
+                sat_id,
             )
             if (
                     eph.iode == iode

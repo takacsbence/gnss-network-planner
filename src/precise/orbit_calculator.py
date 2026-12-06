@@ -112,24 +112,77 @@ class PreciseOrbitCalculator:
             [r.z for r in records]
         )
 
+        px = lagrange_interpolate(
+            target_time,
+            times,
+            x,
+        )
+
+        py = lagrange_interpolate(
+            target_time,
+            times,
+            y,
+        )
+
+        pz = lagrange_interpolate(
+            target_time,
+            times,
+            z,
+        )
+
+        dt = 0.001
+
+        vx = (
+                     lagrange_interpolate(
+                         target_time + dt,
+                         times,
+                         x,
+                     )
+                     -
+                     lagrange_interpolate(
+                         target_time - dt,
+                         times,
+                         x,
+                     )
+             ) / (2.0 * dt)
+
+        vy = (
+                     lagrange_interpolate(
+                         target_time + dt,
+                         times,
+                         y,
+                     )
+                     -
+                     lagrange_interpolate(
+                         target_time - dt,
+                         times,
+                         y,
+                     )
+             ) / (2.0 * dt)
+
+        vz = (
+                     lagrange_interpolate(
+                         target_time + dt,
+                         times,
+                         z,
+                     )
+                     -
+                     lagrange_interpolate(
+                         target_time - dt,
+                         times,
+                         z,
+                     )
+             ) / (2.0 * dt)
+
         return SatellitePosition(
             gnss_id=sat_id[0],
             sv_id=int(sat_id[1:]),
-            x=lagrange_interpolate(
-                target_time,
-                times,
-                x,
-            ),
-            y=lagrange_interpolate(
-                target_time,
-                times,
-                y,
-            ),
-            z=lagrange_interpolate(
-                target_time,
-                times,
-                z,
-            ),
+            x=px,
+            y=py,
+            z=pz,
+            vx=vx,
+            vy=vy,
+            vz=vz,
         )
 
     def compute_clock(

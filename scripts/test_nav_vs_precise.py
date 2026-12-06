@@ -36,11 +36,11 @@ def main():
 
     EPOCH = datetime(
         2026,
-        11,
-        19,
-        12,
-        1,
-        17,
+        10,
+        10,
+        20,
+        8,
+        25,
         tzinfo=timezone.utc,
     )
 
@@ -54,14 +54,14 @@ def main():
         PROJECT_ROOT
         / "data"
         / "navigation"
-        / "BRDC00IGS_R_20263230000_01D_MN.rnx"
+        / "20261010200420.nav"
     )
 
     SP3_FILE = (
         PROJECT_ROOT
         / "data"
         / "sp3"
-        / "GFZ0OPSFIN_20263230000_01D_05M_ORB.SP3"
+        / "GFZ0OPSFIN_20262830000_01D_05M_ORB.SP3"
     )
 
     nav_db = load_ephemerides(
@@ -130,6 +130,9 @@ def main():
                     EPOCH,
                 )
             )
+
+
+
 
             delta = (
                     nav_pos.ecef

@@ -22,7 +22,7 @@ def build_sp3_filename(
     doy = epoch.timetuple().tm_yday
 
     return (
-        f"GFZ0OPS{product}_"
+        f"COD0OPS{product}_"
         f"{year}{doy:03d}0000_"
         f"01D_05M_ORB.SP3.gz"
     )

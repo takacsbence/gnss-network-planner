@@ -1,6 +1,7 @@
 import math
 
 import numpy as np
+import numpy.typing as npt
 
 from dataclasses import dataclass
 from datetime import datetime, timedelta
@@ -18,13 +19,21 @@ class SatellitePosition:
     y: float
     z: float
 
+    vx: float
+    vy: float
+    vz: float
+
+    pos: npt.NDArray[np.float64] = None
+    vel: npt.NDArray[np.float64] = None
+
+    def __post_init__(self):
+        # Egyetlen függvényben hozzuk létre mindkét vektort
+        self.pos = np.array([self.x, self.y, self.z], dtype=np.float64)
+        self.vel = np.array([self.vx, self.vy, self.vz], dtype=np.float64)
+
     @property
     def ecef(self):
-        return np.array([
-            self.x,
-            self.y,
-            self.z,
-        ])
+        return self.pos
 
 class OrbitCalculator:
     """
@@ -170,9 +179,43 @@ class OrbitCalculator:
                 y_prime * math.sin(i)
             )
 
+            # Velocities
+            Edot = n / (1.0 - eph.e * math.cos(E))
+            vdot = (math.sqrt(1 - eph.e**2) * Edot) / (1.0 - eph.e * math.cos(E))
+            phidot = vdot
 
-            #print(epoch, "nav tk = ", tk, "n = ", n, "M0 [deg] = ", np.degrees(eph.m0), "r = ", r, "x = ", x_prime, "y = ", y_prime, i,
-            #      "X = ", x, "Y = ", y, "Z = ", z)
+            dudot = 2.0 * (eph.cus * math.cos(2*phi) - eph.cuc * math.sin(2*phi)) * phidot
+            drdot = 2.0 * (eph.crs * math.cos(2*phi) - eph.crc * math.sin(2*phi)) * phidot
+            didot = 2.0 * (eph.cis * math.cos(2*phi) - eph.cic * math.sin(2*phi)) * phidot + eph.idot
+
+            udot = phidot + dudot
+            rdot = A * eph.e * math.sin(E) * Edot + drdot
+            Idot = didot   # i0 deriváltja már eph.idot-ból jön a di-be, itt csak a perturbáció-rész marad
+
+            x_prime_dot = rdot * math.cos(u) - r * udot * math.sin(u)
+            y_prime_dot = rdot * math.sin(u) + r * udot * math.cos(u)
+
+            Omega_dot = eph.omega_dot - OMEGA_E
+
+            vx = (
+                x_prime_dot * math.cos(Omega)
+                - y_prime_dot * math.cos(i) * math.sin(Omega)
+                - (x_prime * math.sin(Omega) + y_prime * math.cos(i) * math.cos(Omega)) * Omega_dot
+                + y_prime * math.sin(i) * math.sin(Omega) * Idot
+            )
+
+            vy = (
+                x_prime_dot * math.sin(Omega)
+                + y_prime_dot * math.cos(i) * math.cos(Omega)
+                + (x_prime * math.cos(Omega) - y_prime * math.cos(i) * math.sin(Omega)) * Omega_dot
+                - y_prime * math.sin(i) * math.cos(Omega) * Idot
+            )
+
+            vz = (
+                y_prime_dot * math.sin(i)
+                + y_prime * math.cos(i) * Idot
+            )
+
 
         # ==================================================================
         # GLONASS
@@ -226,6 +269,9 @@ class OrbitCalculator:
             x=x,
             y=y,
             z=z,
+            vx=vx,
+            vy=vy,
+            vz=vz,
         )
 
     def compute_clock_correction(

@@ -121,3 +121,31 @@ def resolve_full_week(
         full_week += modulus
 
     return full_week
+
+def gps_week_start(approximate_date: datetime) -> datetime:
+    """
+    Determine GPS week start from an approximate date.
+
+    Parameters
+    ----------
+    approximate_date : datetime
+        Approximate observation date.
+
+    Returns
+    -------
+    datetime
+        Start of GPS week (Sunday 00:00:00 UTC).
+    """
+
+    if approximate_date.tzinfo is None:
+        approximate_date = approximate_date.replace(
+            tzinfo=timezone.utc
+        )
+
+    gps_weeks = (
+        approximate_date - GPS_EPOCH
+    ).days // 7
+
+    return GPS_EPOCH + timedelta(
+        weeks=gps_weeks
+    )
