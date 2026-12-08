@@ -19,7 +19,9 @@ dependencies = [
     "shapely",
     "requests",
     "python-dotenv",
+    "pyrtcm",
     "pyserial",
+    "pyspartn"
 ]
 
 [build-system]

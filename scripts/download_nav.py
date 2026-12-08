@@ -18,7 +18,7 @@ def main():
 
     try:
         compressed_nav_file = download_brdc(
-            datetime(2026, 11, 19),
+            datetime(2024, 5, 23),
             PROJECT_ROOT / "data" / "navigation",
         )
 

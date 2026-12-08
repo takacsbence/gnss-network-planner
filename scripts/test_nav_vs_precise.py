@@ -35,12 +35,12 @@ def main():
     setup_logging()
 
     EPOCH = datetime(
-        2026,
-        10,
-        10,
+        2024,
+        5,
+        23,
+        15,
+        0,
         20,
-        8,
-        25,
         tzinfo=timezone.utc,
     )
 
@@ -54,14 +54,14 @@ def main():
         PROJECT_ROOT
         / "data"
         / "navigation"
-        / "20261010200420.nav"
+        / "BRDC00IGS_R_20241440000_01D_MN.rnx"
     )
 
     SP3_FILE = (
         PROJECT_ROOT
         / "data"
         / "sp3"
-        / "GFZ0OPSFIN_20262830000_01D_05M_ORB.SP3"
+        / "COD0OPSFIN_20241440000_01D_05M_ORB.SP3"
     )
 
     nav_db = load_ephemerides(

@@ -25,6 +25,8 @@ from src.corrections.ocb_correction import compute_orbit_correction
 from src.antenna.transforms import com_to_apc, apc_to_com
 from src.antenna.antex import load_antex
 
+from src.corrections.loader_rtcm import load_rtcm_corrections
+
 from src.utils.constants import SPEED_OF_LIGHT
 
 from src.utils.logging_utils import setup_logging
@@ -36,9 +38,10 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 def main():
     setup_logging()
 
-    nav_file = PROJECT_ROOT / "data" / "navigation" / "20261010200420.nav"
-    sp3_file = PROJECT_ROOT / "data" / "sp3" / "COD0OPSFIN_20262830000_01D_05M_ORB.SP3"
+    nav_file = PROJECT_ROOT / "data" / "navigation" / "BRDC00IGS_R_20241440000_01D_MN.rnx"
+    sp3_file = PROJECT_ROOT / "data" / "sp3" / "COD0OPSFIN_20241440000_01D_05M_ORB.SP3"
     spartn_file = PROJECT_ROOT / "data" / "corrections" / "20261010200418_.spartn"
+    rtcm_file = PROJECT_ROOT / "data" / "corrections" / "SSRA00BKG02414414.rtcm3"
 
     antex_db = load_antex(
         PROJECT_ROOT
@@ -83,6 +86,26 @@ def main():
         stats["hpac_area_ids"],
         stats["gad_records"],
         stats["gad_area_ids"],
+    )
+
+    approximate_date = datetime(
+        2024,
+        5,
+        23,
+        tzinfo=timezone.utc,
+    )
+    corr_db = load_rtcm_corrections(
+        input_file=rtcm_file,
+        approximate_date=approximate_date,
+    )
+
+    stats = corr_db.statistics()
+
+    logger.info(
+        "Loaded RTCM corrections: "
+        "OCB=%d records (%d satellites)",
+        stats["ocb_records"],
+        stats["ocb_satellites"],
     )
 
     nav_calc = OrbitCalculator()
@@ -139,7 +162,7 @@ def main():
             logger.info(
                 "%s "
                 "RAC=(%.3f %.3f %.3f) "
-                "IODE spartn=%s "
+                "IODE PPP corr=%s "
                 "IODE eph=%s "
                 "TOE=%s",
                 sat_id,
@@ -216,7 +239,7 @@ def main():
             )
 
             logger.info(
-                "%s %s NAV=%.3f PPP=%.3f dXYZ=(%12.3f %12.3f %12.3f) ECEF=(%12.3f %12.3f %12.3f)",
+                "%s %s NAV=%.3f PPP=%.3f dXYZ=(%12.3f %12.3f %12.3f) PCO NEU=(%12.3f %12.3f %12.3f)",
                 sat_id,
                 epoch,
                 np.linalg.norm(nav_delta),
@@ -244,7 +267,7 @@ def main():
             if clock_corr is None:
 
                 logger.debug(
-                    "%s %s SPARTN no clock correction",
+                    "%s %s no PPP clock correction",
                     epoch,
                     sat_id,
                 )
