@@ -31,6 +31,8 @@ def decode_rtcm_1060(
             along_correction=getattr(rtcm, f"DF366_{idx:02d}") / 1000.0,
             cross_correction=getattr(rtcm, f"DF367_{idx:02d}") / 1000.0,
             clock_correction=getattr(rtcm, f"DF376_{idx:02d}") / 1000.0,
+            clock_rate=getattr(rtcm, f"DF377_{idx:02d}") / 1000.0,
+            clock_rate_rate=getattr(rtcm, f"DF378_{idx:02d}") / 1000.0,
         )
 
         corrections.append(correction)

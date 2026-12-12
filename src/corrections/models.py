@@ -167,6 +167,39 @@ class OCBSatelliteCorrection:
 
         return None
 
+    def get_clock_correction(
+            self,
+            epoch: datetime,
+    ) -> float | None:
+        """
+        Evaluate SSR clock correction at epoch.
+
+        Returns
+        -------
+        float | None
+            Clock correction [m].
+        """
+
+        if self.clock_correction is None:
+            return None
+
+        dt = (
+                epoch - self.epoch
+        ).total_seconds()
+
+        correction = self.clock_correction
+
+        if self.clock_rate is not None:
+            correction += self.clock_rate * dt
+
+        if self.clock_rate_rate is not None:
+            correction += (
+                    self.clock_rate_rate
+                    * dt * dt
+            )
+
+        return correction
+
 @dataclass
 class HPACSatelliteCorrection:
     """

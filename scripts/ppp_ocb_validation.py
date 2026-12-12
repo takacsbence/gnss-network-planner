@@ -127,7 +127,7 @@ def main():
 
     for sat_id, corrections in corr_db.ocb.items():
 
-        for corr in corrections:
+        for corr in corrections[:1]:
 
             epoch = corr.epoch
             
@@ -158,7 +158,7 @@ def main():
                     sat_id,
                 )
                 continue
-
+            """
             logger.info(
                 "%s "
                 "RAC=(%.3f %.3f %.3f) "
@@ -173,6 +173,7 @@ def main():
                 eph.iode,
                 eph.toe,
             )
+            """
 
 
 
@@ -213,6 +214,28 @@ def main():
                 epoch=epoch,
                 frequency=frequency,
             )
+            # Debug ANTEX selection
+
+            svn = None
+
+            if hasattr(pco, "svn"):
+                svn = pco.svn
+            elif hasattr(pco, "satellite_id"):
+                svn = pco.satellite_id
+            elif hasattr(pco, "antenna_id"):
+                svn = pco.antenna_id
+
+            logger.info(
+                "%s epoch=%s "
+                "SVN=%s "
+                "PCO(N,E,U)=(%.4f %.4f %.4f) m",
+                sat_id,
+                epoch,
+                svn,
+                pco.north,
+                pco.east,
+                pco.up,
+            )
 
             pco_vector = np.array([
                 pco.north,
@@ -230,7 +253,7 @@ def main():
 
             nav_delta = (
                     nav_pos.pos
-                    - precise_pos.pos
+                    - sp3_apc
             )
 
             ppp_delta = (
@@ -264,6 +287,7 @@ def main():
                 sat_id=sat_id,
                 epoch=epoch,
             )
+
             if clock_corr is None:
 
                 logger.debug(
@@ -272,6 +296,10 @@ def main():
                     sat_id,
                 )
                 continue
+
+            ssr_clock = clock_corr.get_clock_correction(
+                epoch
+            )
 
             sp3_clock = (
                 precise_calc.compute_clock(
@@ -286,16 +314,17 @@ def main():
             )
 
             dclock_corr = (
-                    clock_corr.clock_correction / SPEED_OF_LIGHT
-                    + dclock_nav
+                    nav_clock
+                    + clock_corr.clock_correction / SPEED_OF_LIGHT
+                    - sp3_clock
             )
 
             logger.info(
-                "%-4s %12.3f %12.3f %12.3f %12.3f %12.3f",
+                "%-4s %12.3fm %12.3fm %12.3fm %12.3fm %12.3fm",
                 sat_id,
-                nav_clock * 1e9,
-                sp3_clock * 1e9,
-                clock_corr.clock_correction,
+                nav_clock * SPEED_OF_LIGHT,
+                sp3_clock * SPEED_OF_LIGHT,
+                ssr_clock,
                 dclock_nav * SPEED_OF_LIGHT,
                 dclock_corr * SPEED_OF_LIGHT,
             )
